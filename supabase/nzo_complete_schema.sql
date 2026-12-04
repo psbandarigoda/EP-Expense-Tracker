@@ -702,4 +702,61 @@ order by s.settlement_date desc,s.created_at desc;
 
 grant select on public.founder_settlement_activity to authenticated;
 
+-- ===== EXPANDED EXPENSE SUB-CATEGORIES =====
+-- Purely additive: new major (parent) expense categories plus their sub
+-- categories, requested to better organize spend. Nothing existing is
+-- renamed, reparented or removed, so no historical data or account is lost.
+-- parent_code groups sub categories under a major category for reporting;
+-- existing accounts are untouched.
+insert into public.chart_of_accounts (code, name, account_type, parent_code, description) values
+  -- New sub categories under already-existing major categories.
+  ('5011','SMS gateway initialization','Expense','5010','One-time setup cost to initialize an SMS gateway'),
+  ('5012','SMS gateway monthly bill','Expense','5010','Recurring monthly SMS gateway charges'),
+  ('5041','Payment Gateway (IPG) initial deposit','Expense','5040','Initial reserve/deposit required to activate a payment gateway (IPG)'),
+  ('5101','Visiting card printing (design/print)','Expense','5100','Physical printing of staff visiting cards'),
+
+  -- Major category: Designers payment.
+  ('5400','Designers payment','Expense',null,'Major category for freelance/agency designer and creative payments'),
+  ('5401','Logo design','Expense','5400','Logo design work'),
+  ('5402','EP NFC card design','Expense','5400','Design work for the Entertain Passport NFC card'),
+  ('5403','Visiting card design','Expense','5400','Design work for staff visiting cards'),
+  ('5404','FB / Instagram / LinkedIn post design','Expense','5400','Social media post design for Facebook, Instagram and LinkedIn'),
+  ('5405','Video editing','Expense','5400','Video editing services'),
+  ('5406','DOP (Director of Photography)','Expense','5400','Director of Photography fees for shoots'),
+  ('5407','Camera rent','Expense','5400','Camera and gear rental for shoots'),
+
+  -- Major category: Employees salary.
+  ('5500','Employees salary','Expense',null,'Major category for staff salaries and recurring role-based pay'),
+  ('5501','Amberiders (System Main Admin)','Expense','5500','Pay for the system main admin role (Amberiders)'),
+  ('5502','System controlling support','Expense','5500','Pay for system controlling/operations support'),
+  ('5503','Customer support','Expense','5500','Pay for customer support staff'),
+  ('5504','Border control (event day gate) support','Expense','5500','Pay for event-day gate/border control support staff'),
+  ('5505','Accountant','Expense','5500','Pay for accounting staff'),
+  ('5506','Audit','Expense','5500','Pay for audit staff/engagements'),
+  ('5507','Tax','Expense','5500','Pay for tax advisory/compliance work'),
+  ('5508','Marketing manager','Expense','5500','Pay for the marketing manager role'),
+  ('5509','Software advisory partner (nZO)','Expense','5500','Pay for nZO''s software advisory partner'),
+  ('5510','Support engineers','Expense','5500','Pay for support engineering staff'),
+  ('5511','Software engineers','Expense','5500','Pay for software engineering staff'),
+
+  -- Major category: Transport expenses.
+  ('5600','Transport expenses','Expense',null,'Major category for staff and operational transport costs'),
+  ('5601','Uber','Expense','5600','Uber rides'),
+  ('5602','PickMe','Expense','5600','PickMe rides'),
+  ('5603','Normal taxi','Expense','5600','Regular/metered taxi rides'),
+  ('5604','Fuel (petrol/diesel) - private vehicle','Expense','5600','Fuel reimbursement for private vehicle use on company business'),
+
+  -- Major category: Food expenses.
+  ('5700','Food expenses','Expense',null,'Major category for food-related costs'),
+  ('5701','Employee meals','Expense','5700','Meals provided to employees'),
+
+  -- Major category: Meeting budget.
+  ('5750','Meeting budget','Expense',null,'Major category for client/partner meeting costs'),
+  ('5751','Barista / coffee shop','Expense','5750','Coffee shop costs for meetings'),
+  ('5752','Hotel bill','Expense','5750','Hotel costs related to meetings'),
+  ('5753','Other meeting-related expenses','Expense','5750','Any other cost directly tied to meeting people')
+on conflict (code) do update set
+  name=excluded.name, account_type=excluded.account_type,
+  parent_code=excluded.parent_code, description=excluded.description;
+
 commit;
