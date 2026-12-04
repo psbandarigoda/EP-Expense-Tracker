@@ -16,6 +16,7 @@ export default function CategoryPicker({ accounts, value, entryType, onSelect })
   const availableCount = useMemo(() => searchCategories(accounts, "", { entryType }).results.length, [accounts, entryType]);
   const pendingChoices = getEntryTypeChoices(pending);
   const label = account => `${account.code} · ${account.name}`;
+  const parentName = account => account.parent_code ? accounts.find(a => a.code === account.parent_code)?.name : "";
 
   useEffect(() => {
     if (value) { setQuery(""); setPendingCode(""); setOpen(false); }
@@ -105,8 +106,9 @@ export default function CategoryPicker({ accounts, value, entryType, onSelect })
           aria-selected={index === activeIndex} className={index === activeIndex ? "category-result active" : "category-result"}
           onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActiveIndex(index)} onClick={() => choose({ account, choices })}>
           <span className="category-result-heading"><strong>{account.name}</strong><code>{account.code}</code></span>
+          {parentName(account) && <span className="category-parent">Under {parentName(account)}</span>}
           {account.description && <span className="category-description">{account.description}</span>}
-          <span className="category-result-meta">{account.account_type} · {choices.length === 1 ? choices[0] : `${choices.length} entry types — choose next`}</span>
+          <span className="category-result-meta">{account.account_type} · {choices.length === 1 ? choices[0] : `${choices.length} entry types - choose next`}</span>
         </button>)}
       </div>
       {!results.length && <div className="category-no-results"><p>{error ? "Check the regex above, or turn Regex off to search by words." : accounts.length ? "No matching categories. Try another name, account code or word." : "No categories loaded. Check the database connection."}</p>{availableCount > 0 && <button type="button" className="category-change" onClick={browseAll}>Show all categories</button>}</div>}
